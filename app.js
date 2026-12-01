@@ -1,16 +1,14 @@
-const demoOpportunities = [
- {id:1,title:"Graduate trainee programme",type:"Graduate",location:"Nigeria",category:"Business & Operations",description:"Example listing showing how a graduate programme will appear on CareerLaunch Africa."},
- {id:2,title:"Software development internship",type:"Internship",location:"Remote",category:"Technology",description:"Example listing for students building practical software and problem-solving skills."},
- {id:3,title:"Entry-level customer support role",type:"Job",location:"Nigeria",category:"Customer Experience",description:"Example listing for candidates interested in communication and customer service."},
- {id:4,title:"Digital marketing internship",type:"Internship",location:"Africa",category:"Marketing & Media",description:"Example listing for learners interested in content, social media and digital campaigns."},
- {id:5,title:"Junior data analyst role",type:"Job",location:"Remote",category:"Data & Analytics",description:"Example listing for candidates developing spreadsheet and data interpretation skills."},
- {id:6,title:"Africa graduate development programme",type:"Graduate",location:"Africa",category:"Multiple disciplines",description:"Example listing illustrating a regional early-career opportunity."}
+const opportunities = [
+ {id:1,title:"ICT Intern – ICT Operations & Asset Management",type:"Internship",location:"Lagos, Nigeria",category:"Information Technology",employer:"International Organization for Migration (IOM)",deadline:"15 December 2026",description:"An internship vacancy listed on IOM's official careers portal. Review the complete role description, eligibility and application instructions on IOM's site.",url:"https://fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/jobs?location=Nigeria&locationId=300000000471922&locationLevel=country&mode=location",checked:"1 Dec 2026"},
+ {id:2,title:"Supply Chain Assistant",type:"Job",location:"Kano, Nigeria",category:"Supply Chain",employer:"International Organization for Migration (IOM)",deadline:"9 December 2026",description:"A vacancy appearing in IOM's Nigeria job search. Check grade, experience requirements and full duties in the official listing.",url:"https://fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/jobs?location=Nigeria&locationId=300000000471922&locationLevel=country&mode=location",checked:"1 Dec 2026"},
+ {id:3,title:"Senior Supply Chain Associate",type:"Job",location:"Lagos, Nigeria",category:"Supply Chain",employer:"International Organization for Migration (IOM)",deadline:"9 December 2026",description:"A senior-level vacancy listed on IOM's official careers portal. Review the experience and qualification requirements before applying.",url:"https://fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/jobs?location=Nigeria&locationId=300000000471922&locationLevel=country&mode=location",checked:"1 Dec 2026"},
+ {id:4,title:"Data Entry Manager",type:"Job",location:"Lagos, Nigeria",category:"Data & Research",employer:"LEAF Africa",deadline:"Not stated on careers page",description:"LEAF Africa's careers page marks this role open and says fresh graduates are encouraged to apply. Applicants must currently live in Lagos.",url:"https://www.leafafrica.org/careers",checked:"1 Dec 2026"}
 ];
 const $ = id => document.getElementById(id);
 function renderOpportunities(){
  const term=$("searchInput").value.trim().toLowerCase(),type=$("typeFilter").value,loc=$("locationFilter").value;
- const filtered=demoOpportunities.filter(o=>(type==="all"||o.type===type)&&(loc==="all"||o.location===loc)&&[o.title,o.category,o.description].join(" ").toLowerCase().includes(term));
- $("opportunityGrid").innerHTML=filtered.map(o=>`<article class="opportunity-card"><div class="card-meta"><span class="pill">${o.type}</span><span class="demo-pill">DEMO · NOT A VACANCY</span></div><h3>${o.title}</h3><p>${o.description}</p><div class="card-bottom"><span>${o.category}</span><span>${o.location}</span></div></article>`).join("");
+ const filtered=opportunities.filter(o=>(type==="all"||o.type===type)&&(loc==="all"||(loc==="Nigeria"&&o.location.includes("Nigeria"))||(loc==="Africa"&&o.location.includes("Africa"))||(loc==="Remote"&&o.location.includes("Remote")))&&[o.title,o.category,o.description,o.employer,o.location].join(" ").toLowerCase().includes(term));
+ $("opportunityGrid").innerHTML=filtered.map(o=>`<article class="opportunity-card"><div class="card-meta"><span class="pill">${o.type}</span><span class="demo-pill">SOURCE CHECKED · ${o.checked}</span></div><h3>${escapeHtml(o.title)}</h3><p>${escapeHtml(o.description)}</p><div class="card-bottom"><span>${escapeHtml(o.employer)}<br>${escapeHtml(o.location)} · Deadline: ${escapeHtml(o.deadline)}</span></div><a class="button button-green" href="${o.url}" target="_blank" rel="noopener noreferrer" style="margin-top:14px;text-align:center">View official listing ↗</a></article>`).join("");
  $("emptyState").hidden=filtered.length>0;
 }
 $("searchButton").addEventListener("click",renderOpportunities);
@@ -30,7 +28,7 @@ function makeCv(){
  if(extra)out+="ADDITIONAL ACHIEVEMENTS\n"+extra+"\n";
  $("cvResult").value=out.trim();$("cvOutput").hidden=false;updateWords();$("cvOutput").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-function updateWords(){$("cvWordCount").textContent=$("cvResult").value.trim()?$("cvResult").value.trim().split(/\s+/).length+" words":"0 words";}
+function updateWords(){$("cvWordCount").textContent=$("cvResult").value.trim() ? $("cvResult").value.trim().split(/\s+/).length+" words":"0 words";}
 $("makeCv").addEventListener("click",makeCv);
 $("cvResult").addEventListener("input",updateWords);
 $("copyCv").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("cvResult").value);$("copyCv").textContent="Copied!";setTimeout(()=>$("copyCv").textContent="Copy CV",1600);}catch(e){$("cvResult").select();alert("Select the CV text and use your browser's Copy option.");}});
