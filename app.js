@@ -7,8 +7,8 @@ const opportunities = [
 ];
 const $ = id => document.getElementById(id);
 function renderOpportunities(){
- const term=$("searchInput").value.trim().toLowerCase(),type=$("typeFilter").value,loc=$("locationFilter").value;
- const filtered=opportunities.filter(o=>(type==="all"||o.type===type)&&(loc==="all"||(loc==="Nigeria"&&o.location.includes("Nigeria"))||(loc==="Africa"&&o.location.includes("Africa"))||(loc==="Remote"&&o.location.includes("Remote")))&&[o.title,o.category,o.description,o.employer,o.location].join(" ").toLowerCase().includes(term));
+ const term=$("searchInput").value.trim().toLowerCase(),type=$("typeFilter").value,cat=$("categoryFilter").value,loc=$("locationFilter").value;
+ const filtered=opportunities.filter(o=>(type==="all"||o.type===type)&&(cat==="all"||o.category.toLowerCase().includes(cat.toLowerCase()))&&(loc==="all"||(loc==="Nigeria"&&o.location.includes("Nigeria"))||(loc==="Africa"&&o.location.includes("Africa"))||(loc==="Remote"&&o.location.includes("Remote")))&&[o.title,o.category,o.description,o.employer,o.location].join(" ").toLowerCase().includes(term));
  $("opportunityGrid").innerHTML=filtered.map(o=>`<article class="opportunity-card"><div class="card-meta"><span class="pill">${o.type}</span><span class="demo-pill">SOURCE CHECKED · ${o.checked}</span></div><h3>${escapeHtml(o.title)}</h3><p>${escapeHtml(o.description)}</p><div class="card-bottom"><span>${escapeHtml(o.employer)}<br>${escapeHtml(o.location)} · Deadline: ${escapeHtml(o.deadline)}</span></div><a class="button button-green" href="${o.url}" target="_blank" rel="noopener noreferrer" style="margin-top:14px;text-align:center">View official listing ↗</a></article>`).join("");
  $("emptyState").hidden=filtered.length>0;
 }
@@ -16,6 +16,7 @@ $("searchButton").addEventListener("click",renderOpportunities);
 $("searchInput").addEventListener("input",renderOpportunities);
 $("typeFilter").addEventListener("change",renderOpportunities);
 $("locationFilter").addEventListener("change",renderOpportunities);
+$("categoryFilter").addEventListener("change",renderOpportunities);
 $("menuToggle").addEventListener("click",()=>{const open=$("mainNav").classList.toggle("open");$("menuToggle").setAttribute("aria-expanded",String(open));});
 document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>{$("mainNav").classList.remove("open");$("menuToggle").setAttribute("aria-expanded","false");}));
 function makeCv(){
