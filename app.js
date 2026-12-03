@@ -28,13 +28,39 @@ function renderClosingSoon(){
   return `<article class="closing-card"><span class="closing-countdown">${countdown}</span><h4>${escapeHtml(item.title)}</h4><p>${escapeHtml(item.employer)} · ${escapeHtml(item.location)}</p><p class="closing-deadline">Deadline: ${escapeHtml(item.deadline)}</p><a class="button button-green" href="${item.url}" target="_blank" rel="noopener noreferrer">Check official listing ↗</a></article>`;
  }).join("");
 }
+const SAVED_JOBS_KEY="careerlaunch_saved_jobs_v1";
+function getSavedJobs(){try{return JSON.parse(localStorage.getItem(SAVED_JOBS_KEY)||"[]");}catch(e){return [];}}
+function isJobSaved(id){return getSavedJobs().some(item=>String(item.id)===String(id));}
+function renderSavedJobs(){
+ const items=getSavedJobs();
+ $("savedJobsGrid").innerHTML=items.map(item=>`<article class="saved-job-card"><div class="card-meta"><span class="pill">${escapeHtml(item.type||"Opportunity")}</span><button class="remove-saved-button" type="button" data-remove-saved="${escapeHtml(String(item.id))}">Remove ×</button></div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.employer)} · ${escapeHtml(item.location)}</p><p>Deadline: ${escapeHtml(item.deadline||"Check official listing")}</p><a class="button button-green" href="${item.url}" target="_blank" rel="noopener noreferrer">View official listing ↗</a></article>`).join("");
+ $("savedJobsEmpty").hidden=items.length>0;
+}
+function toggleSavedJob(id){
+ const current=getSavedJobs();
+ const existing=current.some(item=>String(item.id)===String(id));
+ if(existing){localStorage.setItem(SAVED_JOBS_KEY,JSON.stringify(current.filter(item=>String(item.id)!==String(id))));}
+ else{
+  const opportunity=opportunities.find(item=>String(item.id)===String(id));
+  if(!opportunity)return;
+  current.unshift({id:opportunity.id,title:opportunity.title,employer:opportunity.employer,location:opportunity.location,deadline:opportunity.deadline,type:opportunity.type,url:opportunity.url});
+  localStorage.setItem(SAVED_JOBS_KEY,JSON.stringify(current));
+ }
+ renderOpportunities();renderSavedJobs();
+}
 function renderOpportunities(){
  const term=$("searchInput").value.trim().toLowerCase(),type=$("typeFilter").value,cat=$("categoryFilter").value,loc=$("locationFilter").value;
  const categoryMatches=(o)=>{if(cat==="all")return true;const c=cat.toLowerCase();const value=o.category.toLowerCase();if(c.includes("programme"))return value.includes("programme")||value.includes("ngo")||o.employer.toLowerCase().includes("unicef")||o.employer.toLowerCase().includes("iom");if(c.includes("finance"))return value.includes("finance")||value.includes("account");if(c.includes("data"))return value.includes("data")||value.includes("research");if(c.includes("consultancy"))return value.includes("consult")||value.includes("project");return value.includes(c);};
  const filtered=opportunities.filter(o=>(type==="all"||o.type===type)&&categoryMatches(o)&&(loc==="all"||(loc==="Nigeria"&&o.location.includes("Nigeria"))||(loc==="Africa"&&o.location.includes("Africa"))||(loc==="Remote"&&o.location.includes("Remote")))&&[o.title,o.category,o.description,o.employer,o.location].join(" ").toLowerCase().includes(term));
- $("opportunityGrid").innerHTML=filtered.map(o=>`<article class="opportunity-card"><div class="card-meta"><span class="pill">${o.type}</span><span class="demo-pill">SOURCE CHECKED · ${o.checked}</span></div><h3>${escapeHtml(o.title)}</h3><p>${escapeHtml(o.description)}</p><div class="card-bottom"><span>${escapeHtml(o.employer)}<br>${escapeHtml(o.location)} · Deadline: ${escapeHtml(o.deadline)}</span></div><a class="button button-green" href="${o.url}" target="_blank" rel="noopener noreferrer" style="margin-top:14px;text-align:center">View official listing ↗</a></article>`).join("");
+ $("opportunityGrid").innerHTML=filtered.map(o=>`<article class="opportunity-card"><div class="card-meta"><span class="pill">${o.type}</span><span class="demo-pill">SOURCE CHECKED · ${o.checked}</span></div><h3>${escapeHtml(o.title)}</h3><p>${escapeHtml(o.description)}</p><div class="card-bottom"><span>${escapeHtml(o.employer)}<br>${escapeHtml(o.location)} · Deadline: ${escapeHtml(o.deadline)}</span></div><div class="opportunity-actions"><button class="save-job-button" type="button" data-save-job="${o.id}">${isJobSaved(o.id)?"★ Saved":"☆ Save job"}</button><a class="button button-green" href="${o.url}" target="_blank" rel="noopener noreferrer" style="margin-top:14px;text-align:center">View official listing ↗</a></div></article>`).join("");
  $("emptyState").hidden=filtered.length>0;
 }
+document.addEventListener("click",e=>{
+ const save=e.target.closest("[data-save-job]");
+ if(save){toggleSavedJob(save.dataset.saveJob);return;}
+ const remove=e.target.closest("[data-remove-saved]");
+ if(remove){localStorage.setItem(SAVED_JOBS_KEY,JSON.stringify(getSavedJobs().filter(item=>String(item.id)!==String(remove.dataset.removeSaved))));renderSavedJobs();renderOpportunities();}
+});
 $("searchButton").addEventListener("click",renderOpportunities);
 $("searchInput").addEventListener("input",renderOpportunities);
 $("typeFilter").addEventListener("change",renderOpportunities);
@@ -81,4 +107,4 @@ $("trackerForm").addEventListener("submit",e=>{e.preventDefault();const role=$("
 $("trackerList").addEventListener("change",e=>{if(!e.target.dataset.stage)return;const items=getTracks().map(x=>x.id===e.target.dataset.stage?{...x,stage:e.target.value}:x);saveTracks(items);});
 $("trackerList").addEventListener("click",e=>{const id=e.target.dataset.remove;if(!id)return;if(!confirm("Remove this application from your tracker?"))return;saveTracks(getTracks().filter(x=>x.id!==id));renderTracks();});
 $("year").textContent=new Date().getFullYear();
-renderOpportunities();renderClosingSoon();renderTracks();showQuestion();
+renderOpportunities();renderClosingSoon();renderSavedJobs();renderTracks();showQuestion();
