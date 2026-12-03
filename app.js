@@ -6,6 +6,28 @@ const opportunities = [
  {id:4,title:"Data Entry Manager",type:"Job",location:"Lagos, Nigeria",category:"Data & Research",employer:"LEAF Africa",deadline:"Not stated on careers page",description:"LEAF Africa's careers page lists this role and says fresh graduates are encouraged to apply. Applicants should currently live in Lagos; check the official page for current status.",url:"https://www.leafafrica.org/careers",checked:"1 Dec 2026"}
 ];
 const $ = id => document.getElementById(id);
+function parseOpportunityDeadline(value){
+ const match=value.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+ if(!match)return null;
+ const monthNames={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11};
+ const month=monthNames[match[2].toLowerCase()];
+ if(month===undefined)return null;
+ const hourMinute=value.match(/(\d{1,2}):(\d{2})\s*CET/i);
+ if(hourMinute)return new Date(Date.UTC(Number(match[3]),month,Number(match[1]),Number(hourMinute[1])-1,Number(hourMinute[2])));
+ return new Date(Number(match[3]),month,Number(match[1]),23,59,59,999);
+}
+function renderClosingSoon(){
+ const now=new Date();
+ const upcoming=opportunities.map(item=>({item,date:parseOpportunityDeadline(item.deadline)}))
+  .filter(entry=>entry.date&&entry.date>=now&&entry.date-now<=7*24*60*60*1000)
+  .sort((a,b)=>a.date-b.date);
+ $("closingSoon").hidden=upcoming.length===0;
+ $("closingSoonGrid").innerHTML=upcoming.map(({item,date})=>{
+  const days=Math.ceil((date-now)/86400000);
+  const countdown=days<=1?"Closes within 24 hours":days+" days left";
+  return `<article class="closing-card"><span class="closing-countdown">${countdown}</span><h4>${escapeHtml(item.title)}</h4><p>${escapeHtml(item.employer)} · ${escapeHtml(item.location)}</p><p class="closing-deadline">Deadline: ${escapeHtml(item.deadline)}</p><a class="button button-green" href="${item.url}" target="_blank" rel="noopener noreferrer">Check official listing ↗</a></article>`;
+ }).join("");
+}
 function renderOpportunities(){
  const term=$("searchInput").value.trim().toLowerCase(),type=$("typeFilter").value,cat=$("categoryFilter").value,loc=$("locationFilter").value;
  const categoryMatches=(o)=>{if(cat==="all")return true;const c=cat.toLowerCase();const value=o.category.toLowerCase();if(c.includes("programme"))return value.includes("programme")||value.includes("ngo")||o.employer.toLowerCase().includes("unicef")||o.employer.toLowerCase().includes("iom");if(c.includes("finance"))return value.includes("finance")||value.includes("account");if(c.includes("data"))return value.includes("data")||value.includes("research");if(c.includes("consultancy"))return value.includes("consult")||value.includes("project");return value.includes(c);};
@@ -59,4 +81,4 @@ $("trackerForm").addEventListener("submit",e=>{e.preventDefault();const role=$("
 $("trackerList").addEventListener("change",e=>{if(!e.target.dataset.stage)return;const items=getTracks().map(x=>x.id===e.target.dataset.stage?{...x,stage:e.target.value}:x);saveTracks(items);});
 $("trackerList").addEventListener("click",e=>{const id=e.target.dataset.remove;if(!id)return;if(!confirm("Remove this application from your tracker?"))return;saveTracks(getTracks().filter(x=>x.id!==id));renderTracks();});
 $("year").textContent=new Date().getFullYear();
-renderOpportunities();renderTracks();showQuestion();
+renderOpportunities();renderClosingSoon();renderTracks();showQuestion();
