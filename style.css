@@ -11,3 +11,16 @@
 .closing-card .button{display:block;text-align:center;margin-top:12px}
 .closing-soon .small-note{margin-top:14px;font-size:12px;color:var(--muted)}
 @media(max-width:620px){.closing-grid{grid-template-columns:1fr}.closing-soon{padding:17px}}
+
+/* Saved jobs */
+.saved-jobs-section{padding:52px 7%;background:var(--surface)}
+.saved-jobs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.saved-job-card{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.saved-job-card h3{margin:12px 0 8px}
+.saved-job-card p{color:var(--muted);font-size:14px}
+.saved-job-card .button{display:block;text-align:center;margin-top:12px}
+.opportunity-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.save-job-button,.remove-saved-button{border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--text);padding:11px 14px;font:inherit;font-weight:700;cursor:pointer}
+.remove-saved-button{padding:6px 10px;font-size:12px}
+.saved-jobs-section .small-note{color:var(--muted);font-size:12px;margin-top:14px}
+@media(max-width:620px){.saved-jobs-grid{grid-template-columns:1fr}.saved-jobs-section{padding:42px 22px}}
