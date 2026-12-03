@@ -69,6 +69,7 @@
       <div class="section-heading"><div><span class="eyebrow">GET APPLICATION-READY</span><h2>Career tools</h2><p>Practical tools to help you prepare and improve.</p></div></div>
       <div class="tool-grid">
         <article class="tool-card"><div class="tool-icon">▤</div><h3>CV builder</h3><p>Turn your education, experience and skills into a clean CV draft.</p><a href="#cvBuilder">Create a CV <span>→</span></a></article>
+        <article class="tool-card"><div class="tool-icon">✉</div><h3>Job application assistant</h3><p>Prepare a role-specific checklist and a draft application email.</p><a href="#applicationAssistant">Prepare application <span>→</span></a></article>
         <article class="tool-card"><div class="tool-icon">◎</div><h3>Interview practice</h3><p>Practice common interview questions and organise your answers.</p><a href="#interviewPractice">Start practising <span>→</span></a></article>
         <article class="tool-card"><div class="tool-icon">✓</div><h3>Application tracker</h3><p>Keep track of the roles you are preparing for and have applied to.</p><a href="#tracker">Track applications <span>→</span></a></article>
       </div>
@@ -89,6 +90,27 @@
         </div>
         <button class="button button-green" id="makeCv">Create CV draft</button>
         <div class="output-area" id="cvOutput" hidden><div class="output-heading"><strong>Your editable CV draft</strong><span id="cvWordCount">0 words</span></div><textarea id="cvResult" rows="16" aria-label="Editable CV draft"></textarea><div class="output-actions"><button class="button button-green" id="copyCv">Copy CV</button><button class="button button-light" id="clearCv">Clear draft</button></div></div>
+      </div>
+    </section>
+
+    <section class="section two-column" id="applicationAssistant">
+      <div class="section-intro"><span class="eyebrow">APPLY WITH CONFIDENCE</span><h2>Job application assistant</h2><p>Use the job advert and your real experience to prepare a practical checklist and an editable application email.</p><div class="privacy-note">🔒 Your entries stay in this browser while you use this tool. This assistant creates a template from your details; it does not submit applications or independently verify vacancies.</div></div>
+      <div class="form-card">
+        <div class="form-grid">
+          <label>Job title<input id="assistantRole" placeholder="e.g. ICT Intern"></label>
+          <label>Employer<input id="assistantEmployer" placeholder="e.g. International Organization"></label>
+          <label class="full">Application instructions or required documents<textarea id="assistantRequirements" rows="4" placeholder="Paste the requirements from the official job advert"></textarea></label>
+          <label class="full">Your relevant education and experience<textarea id="assistantExperience" rows="4" placeholder="Describe your real qualifications, projects, work or volunteering"></textarea></label>
+          <label class="full">Your name<input id="assistantName" placeholder="Your full name"></label>
+          <label class="full">Contact email<input id="assistantEmail" type="email" placeholder="you@example.com"></label>
+        </div>
+        <button class="button button-green" id="prepareApplication">Prepare my application</button>
+        <div class="output-area" id="assistantOutput" hidden>
+          <div class="output-heading"><strong>Application preparation plan</strong></div>
+          <div id="assistantChecklist" class="assistant-checklist"></div>
+          <label class="assistant-email-label">Editable application email<textarea id="assistantEmailDraft" rows="12"></textarea></label>
+          <div class="output-actions"><button class="button button-green" id="copyAssistantEmail">Copy email</button><button class="button button-light" id="clearAssistant">Clear</button></div>
+        </div>
       </div>
     </section>
 
