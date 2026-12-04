@@ -24,3 +24,10 @@
 .remove-saved-button{padding:6px 10px;font-size:12px}
 .saved-jobs-section .small-note{color:var(--muted);font-size:12px;margin-top:14px}
 @media(max-width:620px){.saved-jobs-grid{grid-template-columns:1fr}.saved-jobs-section{padding:42px 22px}}
+
+/* Job application assistant */
+.assistant-checklist{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.assistant-checklist ul{padding-left:20px;margin:0}
+.assistant-checklist li{margin:0 0 10px;color:var(--text);line-height:1.5}
+.assistant-email-label{display:block;margin-top:18px;font-weight:700}
+.assistant-email-label textarea{width:100%;margin-top:8px}
