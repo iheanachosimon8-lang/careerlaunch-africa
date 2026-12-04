@@ -106,5 +106,22 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 $("trackerForm").addEventListener("submit",e=>{e.preventDefault();const role=$("trackRole").value.trim();if(!role)return;const items=getTracks();items.unshift({id:Date.now().toString(),role,stage:$("trackStage").value,deadline:$("trackDeadline").value});saveTracks(items);$("trackerForm").reset();renderTracks();});
 $("trackerList").addEventListener("change",e=>{if(!e.target.dataset.stage)return;const items=getTracks().map(x=>x.id===e.target.dataset.stage?{...x,stage:e.target.value}:x);saveTracks(items);});
 $("trackerList").addEventListener("click",e=>{const id=e.target.dataset.remove;if(!id)return;if(!confirm("Remove this application from your tracker?"))return;saveTracks(getTracks().filter(x=>x.id!==id));renderTracks();});
+function prepareJobApplication(){
+ const role=$("assistantRole").value.trim(),employer=$("assistantEmployer").value.trim();
+ const requirements=$("assistantRequirements").value.trim(),experience=$("assistantExperience").value.trim();
+ const name=$("assistantName").value.trim(),email=$("assistantEmail").value.trim();
+ if(!role||!employer||!requirements||!experience||!name||!email){alert("Please complete all fields so the plan and email can be tailored to your information.");return;}
+ const lower=requirements.toLowerCase();
+ const suggestions=["Read the full advert on the employer's official website and confirm the vacancy is still open.","Check that you meet every essential qualification, experience and location requirement.","Prepare an up-to-date CV tailored to this role.","Prepare a short personal statement explaining your interest and relevant evidence.","Check the application deadline, time zone and submission method."];
+ const docs=[["cv","CV or résumé"],["resume","CV or résumé"],["cover letter","Cover letter"],["transcript","Academic transcript"],["certificate","Qualification certificate"],["reference","Reference or referee details"],["portfolio","Portfolio or work samples"],["id","Identification document"],["passport","Passport or work authorisation"]];
+ const matched=docs.filter(([key])=>lower.includes(key));
+ matched.forEach(([,label])=>suggestions.push("Prepare: "+label+" (only if required by the official advert)."));
+ $("assistantChecklist").innerHTML="<ul>"+suggestions.map(item=>"<li>"+escapeHtml(item)+"</li>").join("")+"</ul><p class='small-note'>This is a preparation aid. Follow the employer's exact instructions; do not send documents that were not requested.</p>";
+ $("assistantEmailDraft").value="Subject: Application for "+role+" – "+name+"\n\nDear Hiring Team,\n\nI am writing to apply for the "+role+" opportunity at "+employer+". I am interested in this role because [briefly explain your genuine reason].\n\nMy relevant education and experience include:\n"+experience+"\n\nI have attached the documents requested in the vacancy notice for your consideration. I would welcome the opportunity to discuss how my background may meet the needs of the role.\n\nThank you for your time and consideration.\n\nKind regards,\n"+name+"\n"+email;
+ $("assistantOutput").hidden=false;
+}
+$("prepareApplication").addEventListener("click",prepareJobApplication);
+$("copyAssistantEmail").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("assistantEmailDraft").value);alert("Application email copied.");}catch(e){$("assistantEmailDraft").select();alert("Select and copy the email text.");}});
+$("clearAssistant").addEventListener("click",()=>{["assistantRole","assistantEmployer","assistantRequirements","assistantExperience","assistantName","assistantEmail","assistantEmailDraft"].forEach(id=>$(id).value="");$("assistantOutput").hidden=true;});
 $("year").textContent=new Date().getFullYear();
 renderOpportunities();renderClosingSoon();renderSavedJobs();renderTracks();showQuestion();
